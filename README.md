@@ -5,7 +5,7 @@
 - Mac 側：30秒ごとに、どこにもつながっていなければ、テザリングにつなぎ直す（アプリ）
 - iPhone 側：CarPlay につないだらテザリングをオンにする（ショートカットのオートメーション。下の手順）
 
-作り方・進め方は [docs/PLAN.md](docs/PLAN.md)。
+作り方・進め方は [docs/PLAN.md](docs/PLAN.md)、実装の詳細は [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)。
 
 | 場所ごとのつなぎ方 | やる設定 |
 |---|---|
