@@ -9,6 +9,28 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                HStack {
+                    Button("今つないでいる Wi-Fi を登録") { model.registerCurrentNetwork() }
+                        .buttonStyle(.borderedProminent)
+                    if model.locationDenied {
+                        Button("位置情報の設定") { model.openLocationSettings() }
+                            .buttonStyle(.link)
+                    }
+                }
+                if let msg = model.registerMessage {
+                    Text(msg).font(.footnote)
+                }
+                ForEach(model.preferredCandidates, id: \.self) { name in
+                    Button(name) { model.register(name) }
+                        .buttonStyle(.link)
+                }
+            } footer: {
+                Text("テザリングにつないだ状態で押すと、その名前を登録します。初回は位置情報の許可を聞かれます（macOS は許可がないと Wi-Fi の名前を伏せるため。位置は読みません）。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 TextField("テザリングの名前（SSID）", text: $ssidDraft)
                     .onSubmit(saveSSID)
                 HStack {
@@ -51,6 +73,7 @@ struct SettingsView: View {
             ssidDraft = model.ssid
             model.refreshSetup()
         }
+        .onChange(of: model.ssid) { _, new in ssidDraft = new }
     }
 
     private func saveSSID() {

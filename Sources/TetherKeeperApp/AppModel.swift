@@ -97,6 +97,47 @@ final class AppModel {
         }
     }
 
+    // MARK: - 今のテザリングを登録
+
+    private let location = LocationAccess()
+    /// 登録ボタンの結果（成功・失敗の1行）
+    private(set) var registerMessage: String?
+    /// 名前が読めなかったときに選んでもらう、よく使うネットワークの一覧
+    private(set) var preferredCandidates: [String] = []
+
+    /// 今つないでいる Wi-Fi の名前を、そのまま SSID として登録する。
+    func registerCurrentNetwork() {
+        Task {
+            preferredCandidates = []
+            guard await location.request() else {
+                registerMessage = "⚠️ 位置情報の許可がないため、名前を読めませんでした。下の一覧から選ぶか、手で入れてください"
+                preferredCandidates = await MacSetup.preferredNetworks()
+                return
+            }
+            guard let current = MacSetup.currentSSID() else {
+                registerMessage = "⚠️ Wi-Fi につながっていません。テザリングにつないでから押してください"
+                return
+            }
+            ssid = current
+            registerMessage = MacSetup.onIPhoneHotspot()
+                ? "✅ 登録しました"
+                : "✅ 登録しました（iPhone のテザリングではないかもしれません。違えば直してください）"
+        }
+    }
+
+    /// 一覧から選んで登録する。
+    func register(_ name: String) {
+        ssid = name
+        preferredCandidates = []
+        registerMessage = "✅ 登録しました"
+    }
+
+    var locationDenied: Bool { location.isDenied }
+
+    func openLocationSettings() {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")!)
+    }
+
     func open(_ pane: SystemSettingsPane) {
         if pane == .loginItems {
             SMAppService.openSystemSettingsLoginItems()

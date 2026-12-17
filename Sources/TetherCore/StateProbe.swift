@@ -15,19 +15,28 @@ public func wifiInterfaceName() -> String {
 
 /// インターフェースに IPv4 が付いているか（`ipconfig getifaddr` と同じ）。
 public func interfaceHasIPv4(_ name: String) -> Bool {
+    interfaceIPv4(name) != nil
+}
+
+/// インターフェースの IPv4 アドレス（なければ nil）。
+public func interfaceIPv4(_ name: String) -> String? {
     var head: UnsafeMutablePointer<ifaddrs>?
-    guard getifaddrs(&head) == 0, let first = head else { return false }
+    guard getifaddrs(&head) == 0, let first = head else { return nil }
     defer { freeifaddrs(head) }
     var p: UnsafeMutablePointer<ifaddrs>? = first
     while let cur = p {
         if let addr = cur.pointee.ifa_addr,
            addr.pointee.sa_family == UInt8(AF_INET),
            String(cString: cur.pointee.ifa_name) == name {
-            return true
+            var buf = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            if getnameinfo(addr, socklen_t(addr.pointee.sa_len), &buf, socklen_t(buf.count), nil, 0, NI_NUMERICHOST) == 0 {
+                let bytes = buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+                return String(decoding: bytes, as: UTF8.self)
+            }
         }
         p = cur.pointee.ifa_next
     }
-    return false
+    return nil
 }
 
 /// 経路の変化を見張る。最新の経路を持ち、変わったら知らせる。

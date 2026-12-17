@@ -16,6 +16,14 @@ struct MacSetupTests {
         #expect(MacSetup.parseIdleSleepMinutes("") == nil)
     }
 
+    @Test func iPhoneのテザリングのIPか() {
+        #expect(MacSetup.isIPhoneHotspotAddress("172.20.10.2"))
+        #expect(MacSetup.isIPhoneHotspotAddress("172.20.10.15"))
+        #expect(!MacSetup.isIPhoneHotspotAddress("172.20.10.16"))
+        #expect(!MacSetup.isIPhoneHotspotAddress("192.168.1.10"))
+        #expect(!MacSetup.isIPhoneHotspotAddress(nil))
+    }
+
     @Test func 要確認の数() {
         let ok = MacSetupReport(wifiPowerOn: true, ssidSaved: true, idleSleepMinutes: 1, sleepPreventedByApp: true)
         #expect(ok.issueCount == 0)

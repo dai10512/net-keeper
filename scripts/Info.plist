@@ -24,6 +24,10 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSLocationUsageDescription</key>
+	<string>今つないでいる Wi-Fi（テザリング）の名前を読むために使います。位置は読みません。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>今つないでいる Wi-Fi（テザリング）の名前を読むために使います。位置は読みません。</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

@@ -84,6 +84,35 @@ public enum MacSetup {
         )
     }
 
+    /// iPhone のテザリングが配る IPv4（172.20.10.0/28）か。
+    public static func isIPhoneHotspotAddress(_ ip: String?) -> Bool {
+        guard let ip else { return false }
+        let p = ip.split(separator: ".").compactMap { Int($0) }
+        return p.count == 4 && p[0] == 172 && p[1] == 20 && p[2] == 10 && (0...15).contains(p[3])
+    }
+
+    /// 今の Wi-Fi が iPhone のテザリングか（IP で見る。許可は要らない）。
+    public static func onIPhoneHotspot() -> Bool {
+        isIPhoneHotspotAddress(interfaceIPv4(wifiInterfaceName()))
+    }
+
+    /// 今つないでいる SSID。位置情報の許可がないと nil（macOS が伏せる）。
+    public static func currentSSID() -> String? {
+        normalizedSSID(CWWiFiClient.shared().interface()?.ssid())
+    }
+
+    /// よく使うネットワークの一覧（許可は要らない）。
+    public static func preferredNetworks() async -> [String] {
+        guard let out = try? await NetworksetupRejoiner.run(
+            "/usr/sbin/networksetup", ["-listpreferredwirelessnetworks", wifiInterfaceName()]
+        ) else { return [] }
+        return parsePreferredNetworks(out)
+    }
+
+    private static func normalizedSSID(_ s: String?) -> String? {
+        Settings.normalizeSSID(s)
+    }
+
     /// Wi-Fi の電源を入れる。
     public static func turnWiFiOn() throws {
         try CWWiFiClient.shared().interface()?.setPower(true)
