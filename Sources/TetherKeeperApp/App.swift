@@ -9,7 +9,7 @@ struct TetherKeeperApp: App {
         MenuBarExtra {
             MenuView(model: model)
         } label: {
-            Image(systemName: model.symbolName)
+            Image(nsImage: MenuBarIcon.image(model.iconKind))
                 .accessibilityLabel("TetherKeeper: \(model.statusText)")
         }
 

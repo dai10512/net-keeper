@@ -183,13 +183,13 @@ final class AppModel {
         }
     }
 
-    /// メニューバーのアイコン（SF Symbols）
-    var symbolName: String {
+    /// メニューバーのアイコンの種類
+    var iconKind: MenuBarIcon.Kind {
         switch snapshot.status {
-        case .connected: "wifi"
-        case .rejoining: "arrow.triangle.2.circlepath"
-        case .failed: "wifi.exclamationmark"
-        case .paused: "pause.circle"
+        case .connected: .connected
+        case .rejoining: .rejoining
+        case .failed: .failed
+        case .paused: .paused
         }
     }
 }
