@@ -60,7 +60,7 @@ enum MenuBarIcon {
         case .connected, .rejoining:
             ctx.saveGState()
             ctx.setAlpha(kind == .rejoining ? 0.4 : 1)
-            let w = CGPoint(x: 9, y: 5.6)
+            let w = CGPoint(x: 9, y: 6.8) // 点の下端〜扇の上端の真ん中を、輪の中心（y=9）に合わせる
             ctx.setLineWidth(1.5)
             for radius: CGFloat in [2.6, 4.6] {
                 ctx.addArc(center: w, radius: radius, startAngle: 45 * .pi / 180, endAngle: 135 * .pi / 180, clockwise: false)
