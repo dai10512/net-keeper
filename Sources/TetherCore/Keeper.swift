@@ -41,6 +41,12 @@ public struct KeeperSnapshot: Equatable, Sendable {
     public var status: KeeperStatus
     public var lastRejoinAt: Date?
     public var lastOutcome: CheckOutcome?
+
+    public init(status: KeeperStatus, lastRejoinAt: Date? = nil, lastOutcome: CheckOutcome? = nil) {
+        self.status = status
+        self.lastRejoinAt = lastRejoinAt
+        self.lastOutcome = lastOutcome
+    }
 }
 
 /// 見張り役。読む → 判定 → つなぎ直す、を同時に2回走らせない。
@@ -49,7 +55,7 @@ public actor Keeper {
     private let rejoiner: any Rejoiner
     private let log: RejoinLog?
     private let settings: Settings
-    private let minRejoinGap: TimeInterval
+    private let minRejoinGap: TimeInterval?
     private let now: @Sendable () -> Date
 
     private var rejoining = false
@@ -65,7 +71,7 @@ public actor Keeper {
         rejoiner: any Rejoiner,
         log: RejoinLog?,
         settings: Settings,
-        minRejoinGap: TimeInterval = 30,
+        minRejoinGap: TimeInterval? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.probe = probe
@@ -101,7 +107,7 @@ public actor Keeper {
 
         case .rejoin:
             guard let ssid else { return .skipped(.ssidNotSet) }
-            if trigger != .manual, let last = lastAttemptAt, now().timeIntervalSince(last) < minRejoinGap {
+            if trigger != .manual, let last = lastAttemptAt, now().timeIntervalSince(last) < (minRejoinGap ?? TimeInterval(settings.intervalSeconds)) {
                 publish(status: snapshot.status, outcome: .coolingDown)
                 return .coolingDown
             }
@@ -133,7 +139,11 @@ public actor Keeper {
         loopTask = Task { [settings] in
             while !Task.isCancelled {
                 await self.check(.timer)
-                try? await Task.sleep(for: .seconds(settings.intervalSeconds))
+                // 間隔を変えたらすぐ効くように、1秒ずつ待って毎回設定を見る
+                let started = ContinuousClock.now
+                while !Task.isCancelled, ContinuousClock.now - started < .seconds(settings.intervalSeconds) {
+                    try? await Task.sleep(for: .seconds(1))
+                }
             }
         }
         paths?.setOnChange { [weak self] in

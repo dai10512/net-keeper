@@ -76,7 +76,7 @@ enum RejoinResult { case ok, failed(String) }   // failed には networksetup �
 ### 見張り役（Keeper）
 
 - きっかけ：`Timer`（既定30秒）・`NWPathMonitor` の変化・`NSWorkspace.didWakeNotification`・メニューの「今すぐ」
-- つなぎ直した直後は、次のきっかけまで少なくとも30秒あける（連続で叩かない）
+- つなぎ直した直後は、次のきっかけまで少なくとも確認の間隔だけあける（連続で叩かない）
 - 状態（✅ つながっている／🟡 つなぎ直し中／❌ つなげなかった／⏸️ 止めている）と、最後につなぎ直した時刻を `@Published` で UI に渡す
 
 ### 記録
@@ -88,7 +88,7 @@ enum RejoinResult { case ok, failed(String) }   // failed には networksetup �
 
 ### 設定
 
-- `UserDefaults`：SSID・間隔（秒、15〜300）・一時停止
+- `UserDefaults`：SSID・間隔（秒、5〜300、1秒単位）・一時停止
 - ログイン時の起動：`SMAppService.mainApp.register()`／`unregister()`
 
 ## テスト（段階1で書く）
@@ -112,7 +112,7 @@ enum RejoinResult { case ok, failed(String) }   // failed には networksetup �
 
 ## 段階1で決めたこと（2026-12-17）
 
-- 「今すぐ」（メニューの手動）だけは、つなぎ直した直後の30秒のあきを待たない。自動のきっかけ（間隔・経路の変化・スリープ復帰）はあける
+- 「今すぐ」（メニューの手動）だけは、つなぎ直した直後のあき（確認の間隔と同じ秒数。2026-12-17 に固定30秒から変更）を待たない。自動のきっかけ（間隔・経路の変化・スリープ復帰）はあける
 - つなぎ直し中に来たきっかけは、何もせずに譲る（`busy`）
 - `networksetup` の出力に SSID が混じっていたら、記録では `<SSID>` に伏せる
 - 状態の対応：IP あり・ほかの経路 → ✅／一時停止・SSID 未設定・Wi-Fi オフ → ⏸️

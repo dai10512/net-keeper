@@ -3,7 +3,7 @@ import Foundation
 /// 設定（UserDefaults に保存）。SSID はリポジトリに書かず、設定画面で入れる。
 public final class Settings: @unchecked Sendable {
     public static let bundleID = "com.dai10512.TetherKeeper"
-    public static let intervalRange: ClosedRange<Int> = 15...300
+    public static let intervalRange: ClosedRange<Int> = 5...300
     public static let defaultInterval = 30
 
     private enum Key {
@@ -15,8 +15,15 @@ public final class Settings: @unchecked Sendable {
     private let defaults: UserDefaults
 
     /// アプリと CLI が同じ設定を読むように、既定ではバンドル ID の領域を使う。
-    public init(defaults: UserDefaults = UserDefaults(suiteName: Settings.bundleID) ?? .standard) {
-        self.defaults = defaults
+    /// アプリ自身は、自分のバンドル ID を suiteName にできない（効かない）ので `.standard` を使う。
+    public init(defaults: UserDefaults? = nil) {
+        if let defaults {
+            self.defaults = defaults
+        } else if Bundle.main.bundleIdentifier == Settings.bundleID {
+            self.defaults = .standard
+        } else {
+            self.defaults = UserDefaults(suiteName: Settings.bundleID) ?? .standard
+        }
     }
 
     /// つなぐ SSID。前後の空白を落とし、空なら nil。

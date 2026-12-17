@@ -85,6 +85,20 @@ struct KeeperTests {
         #expect(r.calls.count == 2)
     }
 
+    @Test func あきは確認の間隔に合わせる() async {
+        let r = FakeRejoiner(result: .failed("x"))
+        let clock = FakeClock()
+        let s = settings()
+        s.intervalSeconds = 15
+        let k = Keeper(probe: FakeProbe(down), rejoiner: r, log: nil, settings: s, now: clock.now)
+        await k.check(.timer)
+        clock.advance(14)
+        #expect(await k.check(.timer) == .coolingDown)
+        clock.advance(1)
+        #expect(await k.check(.timer) == .rejoined(.failed("x")))
+        #expect(r.calls.count == 2)
+    }
+
     @Test func 今すぐはあきを待たない() async {
         let r = FakeRejoiner(result: .failed("x"))
         let clock = FakeClock()

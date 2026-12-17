@@ -23,7 +23,21 @@
 
 ⚠️ つながらないとき：iPhone で「設定 → インターネット共有」を開く（画面を開くと電波を出し直す）。Mac の Wi-Fi メニューで iPhone を選ぶ。
 
-> 🟡 まだアプリはない（段階0）。今は `~/bin/hotspot-rejoin.sh` と launchd で同じことをしている。
+## アプリの作り方・使い方
+
+```sh
+scripts/build-app.sh            # build/TetherKeeper.app を作る（ad-hoc 署名）
+scripts/build-app.sh --install  # ~/Applications/ に置く
+open ~/Applications/TetherKeeper.app
+```
+
+- メニューバーのアイコン：Wi-Fi＝つながっている／回る矢印＝つなぎ直し中／Wi-Fi に！＝つなげなかった／一時停止＝止めている
+- 最初に「設定…」でテザリングの SSID を入れる。間隔は 5〜300 秒（1秒単位、既定 30秒）
+- 設定画面の「Mac の設定の確認」で、Wi-Fi・よく使うネットワーク・スリープ・ログイン時に起動を ✅／⚠️ で見られる。⚠️ の行のボタンで、システム設定のその画面を開く
+- 状態だけ見たいとき：`swift run tetherkeeper-check --dry-run`
+- ロゴは仮（`swift scripts/make-icon.swift` で作り直せる）
+
+> 🟡 段階2。まだ `~/bin/hotspot-rejoin.sh` と launchd も動いている（止めるのは段階3）。
 
 ## iPhone 側の設定（アプリではできないこと）
 

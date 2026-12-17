@@ -16,8 +16,10 @@ struct SettingsTests {
 
     @Test func 間隔の範囲外は丸める() {
         let s = makeTestSettings()
-        s.intervalSeconds = 5
-        #expect(s.intervalSeconds == 15)
+        s.intervalSeconds = 1
+        #expect(s.intervalSeconds == 5)
+        s.intervalSeconds = 17
+        #expect(s.intervalSeconds == 17) // 1秒単位
         s.intervalSeconds = 1000
         #expect(s.intervalSeconds == 300)
         s.intervalSeconds = 60
