@@ -10,6 +10,7 @@ public final class Settings: @unchecked Sendable {
         static let ssid = "ssid"
         static let interval = "intervalSeconds"
         static let paused = "paused"
+        static let preventSleep = "preventSleep"
     }
 
     private let defaults: UserDefaults
@@ -50,6 +51,12 @@ public final class Settings: @unchecked Sendable {
     public var paused: Bool {
         get { defaults.bool(forKey: Key.paused) }
         set { defaults.set(newValue, forKey: Key.paused) }
+    }
+
+    /// アプリが動いている間、Mac をスリープさせない（Insomnia の代わり）
+    public var preventSleep: Bool {
+        get { defaults.bool(forKey: Key.preventSleep) }
+        set { defaults.set(newValue, forKey: Key.preventSleep) }
     }
 
     public static func normalizeSSID(_ raw: String?) -> String? {

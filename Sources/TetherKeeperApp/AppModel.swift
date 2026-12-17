@@ -33,6 +33,17 @@ final class AppModel {
         }
     }
 
+    /// Mac をスリープさせない（Insomnia の代わり）
+    var preventSleep: Bool {
+        didSet {
+            settings.preventSleep = preventSleep
+            if !sleepGuard.setEnabled(preventSleep) {
+                setupError = "スリープを止められませんでした"
+            }
+            refreshSetup()
+        }
+    }
+
     var launchAtLogin: Bool {
         get {
             access(keyPath: \.launchAtLogin)
@@ -58,6 +69,7 @@ final class AppModel {
     private let settings: Settings
     private let keeper: Keeper
     private let paths: PathWatcher
+    private let sleepGuard = SleepGuard()
 
     init() {
         let settings = Settings()
@@ -69,6 +81,7 @@ final class AppModel {
         self.ssid = settings.ssid ?? ""
         self.intervalSeconds = settings.intervalSeconds
         self.paused = settings.paused
+        self.preventSleep = settings.preventSleep
         self.keeper = Keeper(
             probe: SystemStateProbe(paths: paths),
             rejoiner: NetworksetupRejoiner(),
@@ -81,6 +94,7 @@ final class AppModel {
             }
             await keeper.start(paths: paths)
         }
+        sleepGuard.setEnabled(settings.preventSleep)
         refreshSetup()
     }
 

@@ -58,6 +58,10 @@ struct SettingsView: View {
                 Text("\(TetherCore.Settings.intervalRange.lowerBound)〜\(TetherCore.Settings.intervalRange.upperBound) 秒。つなぎ直した直後も、この間隔だけあけます")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                Toggle("Mac をスリープさせない", isOn: $model.preventSleep)
+                Text("このアプリが動いている間、Mac を眠らせません（Insomnia の代わり。画面は消えます）。ふたを閉じたときのスリープは止められないので、ふたは開けたままにしてください")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 Toggle("ログイン時に起動", isOn: $model.launchAtLogin)
                 if let err = model.loginItemError {
                     Text("⚠️ \(err)")
@@ -66,6 +70,7 @@ struct SettingsView: View {
                 }
             }
             setupSection
+            IPhoneGuideSection()
         }
         .formStyle(.grouped)
         .frame(width: 460)
@@ -92,7 +97,8 @@ struct SettingsView: View {
     }
 
     private func sleepDetail(_ s: MacSetupReport) -> String? {
-        if s.sleepPreventedByApp { return "アプリ（Insomnia など）がスリープを止めています" }
+        if model.preventSleep { return "このアプリがスリープを止めています" }
+        if s.sleepPreventedByApp { return "ほかのアプリ（Insomnia など）がスリープを止めています" }
         guard let m = s.idleSleepMinutes else { return nil }
         return m == 0 ? "スリープしない設定です" : "\(m) 分でスリープします。スリープ中は確認が止まります"
     }
@@ -107,7 +113,7 @@ struct SettingsView: View {
                  actionTitle: "Wi-Fi 設定") { model.open(.wifi) }
         SetupRow(ok: s.sleepOK, title: "スリープしない",
                  detail: sleepDetail(s),
-                 actionTitle: s.sleepOK ? nil : "バッテリー設定") { model.open(.battery) }
+                 actionTitle: s.sleepOK ? nil : "スリープさせない") { model.preventSleep = true }
         SetupRow(ok: model.launchAtLogin, title: "ログイン時に起動",
                  detail: model.launchAtLogin ? nil : "上のスイッチでオンにできます",
                  actionTitle: "ログイン項目") { model.open(.loginItems) }
@@ -171,6 +177,42 @@ private struct SetupRow: View {
         case true?: .green
         case false?: .yellow
         case nil: .gray
+        }
+    }
+}
+
+/// iPhone 側でやっておく設定（読むだけ。アプリからは確かめられない）
+private struct IPhoneGuideSection: View {
+    private let steps: [(String, String)] = [
+        ("「インターネット共有」の「ほかの人の接続を許可」をオン",
+         "設定 → モバイル通信 → インターネット共有。この画面を開いたままにすると、つながりやすくなります"),
+        ("「互換性を優先」をオン",
+         "同じ画面にあります。2.4GHz になり、速さは落ちますが、切れにくく遠くまで届きます"),
+        ("「低電力モード」はできればオフ",
+         "電池を節約するため、通信が控えめになります"),
+        ("テザリングの名前を確かめる",
+         "設定 → 一般 → 情報 → 名前。ここで登録する SSID と同じです。名前を変えたら登録し直してください"),
+        ("できれば iPhone を充電しながら使う",
+         "共有は電池を早く使います。電池が少ないと iOS が共有を止めることがあります"),
+    ]
+
+    var body: some View {
+        Section {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(i + 1).").monospacedDigit().foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(step.0)
+                        Text(step.1).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        } header: {
+            Text("iPhone 側の設定")
+        } footer: {
+            Text("iPhone は、つないでいる機器がいないと、しばらくして共有を止めます。このアプリは、止まったあとに Mac からつなぎ直します。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 }
