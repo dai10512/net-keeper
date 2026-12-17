@@ -110,6 +110,17 @@ enum RejoinResult { case ok, failed(String) }   // failed には networksetup �
 | 2 | `scripts/build-app.sh` で .app ができ、メニューバーに出る。Wi-Fi を切って入れ直したときに、つなぎ直しが記録に残る |
 | 3 | 今の launchd を止め、アプリだけで1日、車と出先で切れっぱなしにならない。記録を見て、NG の理由を PLAN.md に書く |
 
+## 段階1で決めたこと（2026-12-17）
+
+- 「今すぐ」（メニューの手動）だけは、つなぎ直した直後の30秒のあきを待たない。自動のきっかけ（間隔・経路の変化・スリープ復帰）はあける
+- つなぎ直し中に来たきっかけは、何もせずに譲る（`busy`）
+- `networksetup` の出力に SSID が混じっていたら、記録では `<SSID>` に伏せる
+- 状態の対応：IP あり・ほかの経路 → ✅／一時停止・SSID 未設定・Wi-Fi オフ → ⏸️
+- `Keeper` は actor なので `@Published` は持たない。`setOnChange` で状態（`KeeperSnapshot`）を渡し、段階2で UI 側の `@Observable` に橋渡しする
+- テストは Swift Testing（`import Testing`）
+- ⚠️ Claude Code の sandbox の中では `swift build`・`swift test` が通らない（SwiftPM が自分の `sandbox-exec` を重ねられない・`.build` に書けない）。sandbox の外で実行する
+- `tetherkeeper-check`：`--dry-run`（既定）で状態と判定を表示、`--ssid X` で SSID を一時的に指定、`--rejoin` で本当につなぎ直す
+
 ## 段階2の .app の組み立て
 
 1. `swift build -c release --product TetherKeeperApp`

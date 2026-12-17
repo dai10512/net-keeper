@@ -1,0 +1,41 @@
+import Foundation
+import Testing
+@testable import TetherCore
+
+func makeTestSettings() -> Settings {
+    let name = "TetherKeeperTests.\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: name)!
+    d.removePersistentDomain(forName: name)
+    return Settings(defaults: d)
+}
+
+struct SettingsTests {
+    @Test func 間隔の既定は30秒() {
+        #expect(makeTestSettings().intervalSeconds == 30)
+    }
+
+    @Test func 間隔の範囲外は丸める() {
+        let s = makeTestSettings()
+        s.intervalSeconds = 5
+        #expect(s.intervalSeconds == 15)
+        s.intervalSeconds = 1000
+        #expect(s.intervalSeconds == 300)
+        s.intervalSeconds = 60
+        #expect(s.intervalSeconds == 60)
+    }
+
+    @Test func SSIDの前後の空白を落とす() {
+        let s = makeTestSettings()
+        s.ssid = "  MyPhone \n"
+        #expect(s.ssid == "MyPhone")
+        s.ssid = "   "
+        #expect(s.ssid == nil)
+    }
+
+    @Test func 一時停止を保存できる() {
+        let s = makeTestSettings()
+        #expect(s.paused == false)
+        s.paused = true
+        #expect(s.paused == true)
+    }
+}
