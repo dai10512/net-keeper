@@ -23,7 +23,6 @@ struct MenuView: View {
             .keyboardShortcut("r")
             .disabled(model.paused || model.ssid.isEmpty)
         Toggle("一時停止", isOn: $model.paused)
-        Toggle("Mac をスリープさせない", isOn: $model.preventSleep)
 
         Divider()
 

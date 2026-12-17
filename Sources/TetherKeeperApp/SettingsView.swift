@@ -58,10 +58,6 @@ struct SettingsView: View {
                 Text("\(TetherCore.Settings.intervalRange.lowerBound)〜\(TetherCore.Settings.intervalRange.upperBound) 秒。つなぎ直した直後も、この間隔だけあけます")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Toggle("Mac をスリープさせない", isOn: $model.preventSleep)
-                Text("このアプリが動いている間、Mac を眠らせません（Insomnia の代わり。画面は消えます）。ふたを閉じたときのスリープは止められないので、ふたは開けたままにしてください")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                 Toggle("ログイン時に起動", isOn: $model.launchAtLogin)
                 if let err = model.loginItemError {
                     Text("⚠️ \(err)")
@@ -97,8 +93,7 @@ struct SettingsView: View {
     }
 
     private func sleepDetail(_ s: MacSetupReport) -> String? {
-        if model.preventSleep { return "このアプリがスリープを止めています" }
-        if s.sleepPreventedByApp { return "ほかのアプリ（Insomnia など）がスリープを止めています" }
+        if s.sleepPreventedByApp { return "アプリ（Insomnia など）がスリープを止めています" }
         guard let m = s.idleSleepMinutes else { return nil }
         return m == 0 ? "スリープしない設定です" : "\(m) 分でスリープします。スリープ中は確認が止まります"
     }
@@ -113,7 +108,7 @@ struct SettingsView: View {
                  actionTitle: "Wi-Fi 設定") { model.open(.wifi) }
         SetupRow(ok: s.sleepOK, title: "スリープしない",
                  detail: sleepDetail(s),
-                 actionTitle: s.sleepOK ? nil : "スリープさせない") { model.preventSleep = true }
+                 actionTitle: s.sleepOK ? nil : "バッテリー設定") { model.open(.battery) }
         SetupRow(ok: model.launchAtLogin, title: "ログイン時に起動",
                  detail: model.launchAtLogin ? nil : "上のスイッチでオンにできます",
                  actionTitle: "ログイン項目") { model.open(.loginItems) }
@@ -192,6 +187,8 @@ private struct IPhoneGuideSection: View {
          "電池を節約するため、通信が控えめになります"),
         ("テザリングの名前を確かめる",
          "設定 → 一般 → 情報 → 名前。ここで登録する SSID と同じです。名前を変えたら登録し直してください"),
+        ("車で CarPlay を使うときは、切れてもそのまま待つ",
+         "ワイヤレスの CarPlay は iPhone の Wi-Fi を使うので、つないだ瞬間にインターネット共有が一度切れます。共有が戻れば、このアプリが次の確認でつなぎ直します。早く戻したいときは、確認の間隔を短く（10〜15秒）するか、メニューの「今すぐつなぎ直す」を押してください。切れたままなら、iPhone のインターネット共有の画面を一度開くと戻りやすくなります。ケーブルの CarPlay なら、切れにくくなります"),
         ("できれば iPhone を充電しながら使う",
          "共有は電池を早く使います。電池が少ないと iOS が共有を止めることがあります"),
     ]

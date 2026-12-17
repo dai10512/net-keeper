@@ -41,19 +41,3 @@ struct SettingsTests {
         #expect(s.paused == true)
     }
 }
-
-struct SleepGuardTests {
-    @Test func スリープを止めて戻せる() {
-        let s = makeTestSettings()
-        #expect(s.preventSleep == false)
-        s.preventSleep = true
-        #expect(s.preventSleep)
-
-        let g = SleepGuard()
-        #expect(g.setEnabled(true))
-        #expect(g.isEnabled)
-        #expect(MacSetup.sleepPreventedByAssertion())
-        #expect(g.setEnabled(false))
-        #expect(!g.isEnabled)
-    }
-}
