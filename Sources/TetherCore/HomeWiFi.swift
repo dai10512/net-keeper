@@ -63,6 +63,12 @@ public actor HomeSwitcher {
     private var loopTask: Task<Void, Never>?
 
     public private(set) var lastOutcome: HomeOutcome?
+    private var onChange: (@Sendable (HomeOutcome) -> Void)?
+
+    /// 確認のたびに結果を渡す（UI の表示用）。
+    public func setOnChange(_ handler: (@Sendable (HomeOutcome) -> Void)?) {
+        onChange = handler
+    }
 
     public init(
         scanner: any NetworkScanner,
@@ -86,6 +92,7 @@ public actor HomeSwitcher {
     public func check() async -> HomeOutcome {
         let outcome = await evaluate()
         lastOutcome = outcome
+        onChange?(outcome)
         return outcome
     }
 

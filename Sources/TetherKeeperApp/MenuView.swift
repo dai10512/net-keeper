@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// メニュー：状態・最後のつなぎ直し・今すぐ・一時停止・設定・記録・終了
+/// メニュー：状態・最後のつなぎ直し・今すぐ・2つのスイッチ・設定・記録・終了
 struct MenuView: View {
     @Bindable var model: AppModel
     @Environment(\.openSettings) private var openSettings
@@ -22,7 +22,14 @@ struct MenuView: View {
         Button("今すぐつなぎ直す") { model.checkNow() }
             .keyboardShortcut("r")
             .disabled(model.paused || model.ssid.isEmpty)
-        Toggle("一時停止", isOn: $model.paused)
+        Toggle("🚗 テザリングを保つ", isOn: Binding(
+            get: { !model.paused },
+            set: { model.paused = !$0 }
+        ))
+        Toggle("🏠 家の Wi-Fi に戻る", isOn: $model.homeEnabled)
+        if model.homeEnabled {
+            Text(model.homeSSIDs.isEmpty ? "家の Wi-Fi が未登録（設定から）" : "家の Wi-Fi: \(model.homeStatusText)")
+        }
 
         Divider()
 

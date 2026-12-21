@@ -1,10 +1,11 @@
 import SwiftUI
 import TetherCore
 
-/// 設定：SSID・確認の間隔・ログイン時に起動
+/// 設定：SSID・確認の間隔・ログイン時に起動・家の Wi-Fi
 struct SettingsView: View {
     @Bindable var model: AppModel
     @State private var ssidDraft = ""
+    @State private var homeDraft = ""
 
     var body: some View {
         Form {
@@ -65,6 +66,7 @@ struct SettingsView: View {
                         .foregroundStyle(.red)
                 }
             }
+            homeSection
             setupSection
             IPhoneGuideSection()
         }
@@ -72,9 +74,34 @@ struct SettingsView: View {
         .frame(width: 460)
         .onAppear {
             ssidDraft = model.ssid
+            homeDraft = model.homeSSIDs.joined(separator: "\n")
             model.refreshSetup()
         }
         .onChange(of: model.ssid) { _, new in ssidDraft = new }
+        .onChange(of: model.homeSSIDs) { _, new in homeDraft = new.joined(separator: "\n") }
+    }
+
+    // MARK: - 家の Wi-Fi
+
+    private var homeSection: some View {
+        Section {
+            Toggle("🏠 テザリング中に家の Wi-Fi が見えたら戻る", isOn: $model.homeEnabled)
+            TextEditor(text: $homeDraft)
+                .font(.body.monospaced())
+                .frame(height: 64)
+            HStack {
+                Button("今つないでいる Wi-Fi を足す") { model.addCurrentNetworkToHome() }
+                Spacer()
+                Button("保存") { model.homeSSIDs = homeDraft.components(separatedBy: .newlines) }
+                    .disabled(TetherCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines)) == model.homeSSIDs)
+            }
+        } header: {
+            Text("家の Wi-Fi")
+        } footer: {
+            Text("1行に1つ。上ほど優先します。家の Wi-Fi が見える所で自分でテザリングにしたときは戻しません。近くの Wi-Fi を見回すのに位置情報の許可を使います（位置は読みません）。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     private func saveSSID() {

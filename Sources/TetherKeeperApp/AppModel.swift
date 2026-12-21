@@ -33,6 +33,27 @@ final class AppModel {
         }
     }
 
+    /// 🏠 家の Wi-Fi に戻る
+    var homeEnabled: Bool {
+        didSet {
+            settings.homeEnabled = homeEnabled
+            if homeEnabled { requestLocationForScan() }
+            checkHomeNow(reset: true)
+        }
+    }
+
+    /// 戻りたい家の Wi-Fi（上ほど優先）
+    var homeSSIDs: [String] {
+        didSet {
+            settings.homeSSIDs = homeSSIDs
+            let normalized = settings.homeSSIDs
+            if normalized != homeSSIDs { homeSSIDs = normalized; return }
+            checkHomeNow(reset: true)
+        }
+    }
+
+    private(set) var homeOutcome: HomeOutcome?
+
     var launchAtLogin: Bool {
         get {
             access(keyPath: \.launchAtLogin)
@@ -57,6 +78,7 @@ final class AppModel {
     let logURL: URL
     private let settings: Settings
     private let keeper: Keeper
+    private let home: HomeSwitcher
     private let paths: PathWatcher
 
     init() {
@@ -69,18 +91,34 @@ final class AppModel {
         self.ssid = settings.ssid ?? ""
         self.intervalSeconds = settings.intervalSeconds
         self.paused = settings.paused
-        self.keeper = Keeper(
+        self.homeEnabled = settings.homeEnabled
+        self.homeSSIDs = settings.homeSSIDs
+        let keeper = Keeper(
             probe: SystemStateProbe(paths: paths),
             rejoiner: NetworksetupRejoiner(),
             log: log,
             settings: settings
         )
-        Task { [weak self, keeper, paths] in
+        self.keeper = keeper
+        self.home = HomeSwitcher(
+            scanner: CoreWLANScanner(),
+            onHotspot: { MacSetup.onIPhoneHotspot() },
+            rejoiner: NetworksetupRejoiner(),
+            keeper: keeper,
+            log: log,
+            settings: settings
+        )
+        Task { [weak self, keeper, home, paths] in
             await keeper.setOnChange { [weak self] snap in
                 Task { @MainActor in self?.snapshot = snap }
             }
             await keeper.start(paths: paths)
+            await home.setOnChange { [weak self] outcome in
+                Task { @MainActor in self?.homeOutcome = outcome }
+            }
+            await home.start(paths: paths)
         }
+        if settings.homeEnabled, !settings.homeSSIDs.isEmpty { requestLocationForScan() }
         refreshSetup()
     }
 
@@ -155,6 +193,42 @@ final class AppModel {
         }
         refreshSetup()
         checkNow()
+    }
+
+    // MARK: - 家の Wi-Fi
+
+    /// 近くの Wi-Fi の名前を読むには位置情報の許可が要る
+    private func requestLocationForScan() {
+        Task { _ = await location.request() }
+    }
+
+    /// 今つないでいる Wi-Fi を、家の Wi-Fi の一覧に足す。
+    func addCurrentNetworkToHome() {
+        Task {
+            guard await location.request(), let current = MacSetup.currentSSID() else {
+                registerMessage = "⚠️ 今の Wi-Fi の名前を読めませんでした。手で入れてください"
+                return
+            }
+            if !homeSSIDs.contains(current) { homeSSIDs.append(current) }
+            registerMessage = "✅ 家の Wi-Fi に「\(current)」を足しました"
+        }
+    }
+
+    func checkHomeNow(reset: Bool = false) {
+        Task { [home] in
+            if reset { await home.reset() }
+            await home.check()
+        }
+    }
+
+    var homeStatusText: String {
+        switch homeOutcome {
+        case nil: return "まだ見ていない"
+        case .skipped(let r): return r.rawValue
+        case .coolingDown: return "切り替えに失敗したので、5分あけている"
+        case .switched(_, .ok): return "家の Wi-Fi に切り替えた"
+        case .switched(_, .failed): return "家の Wi-Fi に切り替えられなかった"
+        }
     }
 
     /// メニューの「今すぐつなぎ直す」。
