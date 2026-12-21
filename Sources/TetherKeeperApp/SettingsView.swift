@@ -78,7 +78,11 @@ struct SettingsView: View {
             model.refreshSetup()
         }
         .onChange(of: model.ssid) { _, new in ssidDraft = new }
-        .onChange(of: model.homeSSIDs) { _, new in homeDraft = new.joined(separator: "\n") }
+        // 保存前の編集を消さないよう、書きかけの行に足す
+        .onChange(of: model.homeSSIDs) { _, new in
+            let merged = TetherCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines) + new)
+            homeDraft = merged.joined(separator: "\n")
+        }
     }
 
     // MARK: - 家の Wi-Fi
@@ -94,6 +98,9 @@ struct SettingsView: View {
                 Spacer()
                 Button("保存") { model.homeSSIDs = homeDraft.components(separatedBy: .newlines) }
                     .disabled(TetherCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines)) == model.homeSSIDs)
+            }
+            if let msg = model.homeMessage {
+                Text(msg).font(.footnote)
             }
         } header: {
             Text("家の Wi-Fi")

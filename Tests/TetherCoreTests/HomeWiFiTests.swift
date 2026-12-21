@@ -166,4 +166,72 @@ struct HomeWiFiTests {
         let line = log.line(for: .failed("no Home here"), ssid: "Home", at: Date(timeIntervalSince1970: 0), kind: .home)
         #expect(line == "1970-01-01 00:00:00 NG  家の Wi-Fi に切り替えられなかった: no <SSID> here")
     }
+
+    @Test func Keeperがつなぎ直している途中は見回さない() async {
+        let clock = FakeClock()
+        let s = settings()
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let kr = FakeRejoiner(gate: gate)
+        let k = Keeper(probe: FakeProbe(down), rejoiner: kr, log: nil, settings: s, now: clock.now)
+        let first = Task { await k.check(.timer) }
+        while kr.calls.isEmpty { await Task.yield() }
+        let r = FakeRejoiner()
+        let h = make(scanner: FakeScanner(["Home"]), rejoiner: r, keeper: k, settings: s, clock: clock)
+        // つなぎ直しの途中で経路が変わっても、「自分で選んだ」と取らない
+        #expect(await h.check() == .skipped(.settling))
+        open.yield()
+        open.finish()
+        _ = await first.value
+        clock.advance(HomeSwitcher.settleSeconds)
+        #expect(await h.check() == .switched(to: "Home", .ok))
+    }
+
+    @Test func テザリング中に登録したら自分で選んだとみなさない() async {
+        let s = settings(homes: [])
+        let r = FakeRejoiner()
+        let h = make(scanner: FakeScanner(["Home"]), rejoiner: r, settings: s)
+        #expect(await h.check() == .skipped(.noHomeSSID))
+        s.homeSSIDs = ["Home"]
+        await h.reset()
+        #expect(await h.check() == .switched(to: "Home", .ok))
+    }
+
+    @Test func 切り替えたあとも少しあける() async {
+        let clock = FakeClock()
+        let r = FakeRejoiner()
+        let scan = FakeScanner([])
+        let h = make(scanner: scan, rejoiner: r, clock: clock)
+        await h.check()
+        scan.visible = ["Home"]
+        #expect(await h.check() == .switched(to: "Home", .ok))
+        #expect(await h.check() == .coolingDown)
+        clock.advance(HomeSwitcher.successCooldown)
+        #expect(await h.check() == .switched(to: "Home", .ok))
+    }
+
+    @Test func 切り替え中の確認は譲る() async {
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let r = FakeRejoiner(gate: gate)
+        let scan = FakeScanner([])
+        let h = make(scanner: scan, rejoiner: r)
+        await h.check()
+        scan.visible = ["Home"]
+        let first = Task { await h.check() }
+        while r.calls.isEmpty { await Task.yield() }
+        #expect(await h.check() == .skipped(.busy))
+        open.yield()
+        open.finish()
+        #expect(await first.value == .switched(to: "Home", .ok))
+        #expect(r.calls.count == 1)
+    }
+
+    @Test func 止めている間も今すぐはつなぎ直す() async {
+        let clock = FakeClock()
+        let s = settings()
+        let kr = FakeRejoiner()
+        let k = Keeper(probe: FakeProbe(down), rejoiner: kr, log: nil, settings: s, now: clock.now)
+        await k.hold(for: HomeSwitcher.holdSeconds)
+        #expect(await k.check(.timer) == .skipped(.holding))
+        #expect(await k.check(.manual) == .rejoined(.ok))
+    }
 }

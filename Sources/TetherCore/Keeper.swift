@@ -94,21 +94,37 @@ public actor Keeper {
         holdUntil = now().addingTimeInterval(seconds)
     }
 
-    /// 1回確認する。「今すぐ」（manual）だけは、つなぎ直した直後のあきを待たない。
+    /// 今つなぎ直している最中か。家の Wi-Fi 側が、つなぎ直しの途中を「自分で選んだ」と取らないために見る。
+    public var isRejoining: Bool { rejoining }
+
+    /// 最後につなぎ直しを始めた時刻（終わる前から入る）。
+    public var lastAttemptStartedAt: Date? { lastAttemptAt }
+
+    private func isHeld() -> Bool {
+        guard let h = holdUntil else { return false }
+        if now() < h { return true }
+        holdUntil = nil
+        return false
+    }
+
+    /// 1回確認する。「今すぐ」（manual）だけは、つなぎ直した直後のあきと、家の Wi-Fi への切り替え中の停止を待たない。
     @discardableResult
     public func check(_ trigger: Trigger) async -> CheckOutcome {
         if rejoining { return .busy }
-        if let h = holdUntil {
-            if now() < h {
-                publish(status: .rejoining, outcome: .skipped(.holding))
-                return .skipped(.holding)
-            }
-            holdUntil = nil
+        if trigger != .manual, isHeld() {
+            // 何もしていないので、表示（状態）は変えない
+            publish(status: snapshot.status, outcome: .skipped(.holding))
+            return .skipped(.holding)
         }
         let ssid = settings.ssid
         let state = await probe.read()
         // 読んでいる間に別の確認がつなぎ直しを始めていたら、譲る
         if rejoining { return .busy }
+        // 読んでいる間に家の Wi-Fi への切り替えが始まっていたら、譲る
+        if trigger != .manual, isHeld() {
+            publish(status: snapshot.status, outcome: .skipped(.holding))
+            return .skipped(.holding)
+        }
 
         switch decide(state, paused: settings.paused, ssid: ssid) {
         case .skip(let reason):

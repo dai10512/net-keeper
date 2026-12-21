@@ -140,6 +140,8 @@ final class AppModel {
     private let location = LocationAccess()
     /// 登録ボタンの結果（成功・失敗の1行）
     private(set) var registerMessage: String?
+    /// 家の Wi-Fi の欄に出す知らせ
+    private(set) var homeMessage: String?
     /// 名前が読めなかったときに選んでもらう、よく使うネットワークの一覧
     private(set) var preferredCandidates: [String] = []
 
@@ -206,11 +208,11 @@ final class AppModel {
     func addCurrentNetworkToHome() {
         Task {
             guard await location.request(), let current = MacSetup.currentSSID() else {
-                registerMessage = "⚠️ 今の Wi-Fi の名前を読めませんでした。手で入れてください"
+                homeMessage = "⚠️ 今の Wi-Fi の名前を読めませんでした。手で入れてください"
                 return
             }
             if !homeSSIDs.contains(current) { homeSSIDs.append(current) }
-            registerMessage = "✅ 家の Wi-Fi に「\(current)」を足しました"
+            homeMessage = "✅ 家の Wi-Fi に「\(current)」を足しました"
         }
     }
 
@@ -225,7 +227,7 @@ final class AppModel {
         switch homeOutcome {
         case nil: return "まだ見ていない"
         case .skipped(let r): return r.rawValue
-        case .coolingDown: return "切り替えに失敗したので、5分あけている"
+        case .coolingDown: return "切り替えた直後なので、少しあけている"
         case .switched(_, .ok): return "家の Wi-Fi に切り替えた"
         case .switched(_, .failed): return "家の Wi-Fi に切り替えられなかった"
         }
