@@ -6,7 +6,8 @@ struct MenuView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Text("\(model.snapshot.status.symbol) \(model.statusText)")
+        // いちばん上に名前を出す（ほかの常駐アプリのメニューと見分けるため）
+        Text("NetKeeper：\(model.snapshot.status.symbol) \(model.statusText)")
         if let at = model.snapshot.lastRejoinAt {
             Text("最後のつなぎ直し: \(at.formatted(date: .abbreviated, time: .shortened))")
         } else {
@@ -44,7 +45,7 @@ struct MenuView: View {
 
         Divider()
 
-        Button("終了") { NSApp.terminate(nil) }
+        Button("NetKeeper を終了") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 
