@@ -46,7 +46,7 @@ public final class PathWatcher: @unchecked Sendable {
     private let lock = NSLock()
     private var latest: NWPath?
     private var waiters: [CheckedContinuation<Void, Never>] = []
-    private var onChange: (@Sendable () -> Void)?
+    private var onChange: [String: @Sendable () -> Void] = [:]
 
     public init() {
         monitor.pathUpdateHandler = { [weak self] path in self?.update(path) }
@@ -55,22 +55,23 @@ public final class PathWatcher: @unchecked Sendable {
 
     deinit { monitor.cancel() }
 
-    /// 経路が変わったときに呼ぶ処理（Keeper のきっかけに使う）。
-    public func setOnChange(_ handler: (@Sendable () -> Void)?) {
-        lock.withLock { onChange = handler }
+    /// 経路が変わったときに呼ぶ処理（Keeper・HomeSwitcher のきっかけに使う）。
+    /// `key` ごとに1つ持つ。nil を渡すと外す。
+    public func setOnChange(key: String = "keeper", _ handler: (@Sendable () -> Void)?) {
+        lock.withLock { onChange[key] = handler }
     }
 
     private func update(_ path: NWPath) {
-        let (ws, handler, changed): ([CheckedContinuation<Void, Never>], (@Sendable () -> Void)?, Bool) = lock.withLock {
+        let (ws, handlers, changed): ([CheckedContinuation<Void, Never>], [@Sendable () -> Void], Bool) = lock.withLock {
             let changed = latest?.status != path.status
                 || latest?.availableInterfaces.map(\.name) != path.availableInterfaces.map(\.name)
             latest = path
             let ws = waiters
             waiters = []
-            return (ws, onChange, changed)
+            return (ws, Array(onChange.values), changed)
         }
         ws.forEach { $0.resume() }
-        if changed { handler?() }
+        if changed { handlers.forEach { $0() } }
     }
 
     /// 外への経路があるか。最初の通知が来ていなければ、少し待つ。

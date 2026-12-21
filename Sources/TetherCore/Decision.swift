@@ -11,6 +11,7 @@ public enum Decision: Equatable, Sendable {
         case wifiOff = "Wi-Fi がオフ"
         case wifiConnected = "Wi-Fi に IP が付いている"
         case otherRoute = "ほかの経路でつながっている"
+        case holding = "家の Wi-Fi に切り替え中"
     }
 }
 

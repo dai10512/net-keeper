@@ -23,21 +23,33 @@ public final class RejoinLog: @unchecked Sendable {
         self.formatter = f
     }
 
+    /// 何をした記録か。
+    public enum Kind: Sendable {
+        /// テザリングにつなぎ直した
+        case tether
+        /// 家の Wi-Fi に切り替えた
+        case home
+    }
+
     /// 書く1行（改行なし）。SSID が出力に混じっていたら伏せる。
-    public func line(for result: RejoinResult, ssid: String, at date: Date) -> String {
+    public func line(for result: RejoinResult, ssid: String, at date: Date, kind: Kind = .tether) -> String {
         let time = lock.withLock { formatter.string(from: date) }
+        let (done, notDone) = switch kind {
+        case .tether: ("つなぎ直した", "つなげなかった")
+        case .home: ("家の Wi-Fi に切り替えた", "家の Wi-Fi に切り替えられなかった")
+        }
         switch result {
         case .ok:
-            return "\(time) OK  つなぎ直した"
+            return "\(time) OK  \(done)"
         case .failed(let msg):
             let masked = Self.mask(msg, ssid: ssid)
                 .replacingOccurrences(of: "\n", with: " ")
-            return "\(time) NG  つなげなかった: \(masked)"
+            return "\(time) NG  \(notDone): \(masked)"
         }
     }
 
-    public func record(_ result: RejoinResult, ssid: String, at date: Date = Date()) {
-        let text = line(for: result, ssid: ssid, at: date)
+    public func record(_ result: RejoinResult, ssid: String, at date: Date = Date(), kind: Kind = .tether) {
+        let text = line(for: result, ssid: ssid, at: date, kind: kind)
         switch result {
         case .ok: logger.info("\(text, privacy: .public)")
         case .failed: logger.error("\(text, privacy: .public)")

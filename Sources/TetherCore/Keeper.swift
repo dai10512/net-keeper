@@ -60,6 +60,8 @@ public actor Keeper {
 
     private var rejoining = false
     private var lastAttemptAt: Date?
+    /// この時刻まで、つなぎ直さない（家の Wi-Fi に切り替えている間、一瞬切れても取り合わないため）
+    private var holdUntil: Date?
     private var onChange: (@Sendable (KeeperSnapshot) -> Void)?
     private var loopTask: Task<Void, Never>?
     private var wakeObserver: NSObjectProtocol?
@@ -87,10 +89,22 @@ public actor Keeper {
         handler?(snapshot)
     }
 
+    /// しばらくつなぎ直さない。家の Wi-Fi への切り替えの前に呼ぶ。
+    public func hold(for seconds: TimeInterval) {
+        holdUntil = now().addingTimeInterval(seconds)
+    }
+
     /// 1回確認する。「今すぐ」（manual）だけは、つなぎ直した直後のあきを待たない。
     @discardableResult
     public func check(_ trigger: Trigger) async -> CheckOutcome {
         if rejoining { return .busy }
+        if let h = holdUntil {
+            if now() < h {
+                publish(status: .rejoining, outcome: .skipped(.holding))
+                return .skipped(.holding)
+            }
+            holdUntil = nil
+        }
         let ssid = settings.ssid
         let state = await probe.read()
         // 読んでいる間に別の確認がつなぎ直しを始めていたら、譲る
@@ -100,6 +114,7 @@ public actor Keeper {
         case .skip(let reason):
             let status: KeeperStatus = switch reason {
             case .wifiConnected, .otherRoute: .connected
+            case .holding: .rejoining
             case .paused, .ssidNotSet, .wifiOff: .paused
             }
             publish(status: status, outcome: .skipped(reason))

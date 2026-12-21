@@ -10,6 +10,8 @@ public final class Settings: @unchecked Sendable {
         static let ssid = "ssid"
         static let interval = "intervalSeconds"
         static let paused = "paused"
+        static let homeEnabled = "homeEnabled"
+        static let homeSSIDs = "homeSSIDs"
     }
 
     private let defaults: UserDefaults
@@ -50,6 +52,23 @@ public final class Settings: @unchecked Sendable {
     public var paused: Bool {
         get { defaults.bool(forKey: Key.paused) }
         set { defaults.set(newValue, forKey: Key.paused) }
+    }
+
+    /// 家の Wi-Fi に戻る機能のスイッチ。既定はオン（家の Wi-Fi が未登録なら何もしない）。
+    public var homeEnabled: Bool {
+        get { defaults.object(forKey: Key.homeEnabled) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.homeEnabled) }
+    }
+
+    /// 戻りたい家の Wi-Fi（上ほど優先）。空白を落とし、空と重複を除く。
+    public var homeSSIDs: [String] {
+        get { Self.normalizeSSIDList(defaults.stringArray(forKey: Key.homeSSIDs) ?? []) }
+        set { defaults.set(Self.normalizeSSIDList(newValue), forKey: Key.homeSSIDs) }
+    }
+
+    public static func normalizeSSIDList(_ raw: [String]) -> [String] {
+        var seen = Set<String>()
+        return raw.compactMap(normalizeSSID).filter { seen.insert($0).inserted }
     }
 
     public static func normalizeSSID(_ raw: String?) -> String? {
