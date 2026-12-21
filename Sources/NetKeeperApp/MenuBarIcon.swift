@@ -1,16 +1,17 @@
 import AppKit
 
 /// メニューバーのアイコン。ロゴ（Wi-Fi の扇を回る矢印が囲む）を単色にしたもの。
-/// テンプレート画像なので、メニューバーの明暗に合わせて色が変わる。
+/// オン・オフが色で分かるようにする：オンは色つき、オフ（止めている）は色なし。
+/// 色なしのときだけテンプレート画像にして、メニューバーの明暗に合わせる。
 enum MenuBarIcon {
     enum Kind: CaseIterable {
-        /// つながっている：輪と扇
+        /// つながっている：輪と扇（緑）
         case connected
-        /// つなぎ直し中：輪を濃く、扇を薄く
+        /// つなぎ直し中：輪を濃く、扇を薄く（オレンジ）
         case rejoining
-        /// つなげなかった：扇の代わりに「!」
+        /// つなげなかった：扇の代わりに「!」（赤）
         case failed
-        /// 止めている：輪を薄く、扇の代わりに「‖」
+        /// 止めている：輪を薄く、扇の代わりに「‖」（色なし）
         case paused
     }
 
@@ -22,14 +23,24 @@ enum MenuBarIcon {
             draw(kind, in: ctx)
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = (tint(kind) == nil)
         return image
     }
 
+    /// 状態ごとの色。nil は色なし（メニューバーの文字と同じ色）。
+    static func tint(_ kind: Kind) -> NSColor? {
+        switch kind {
+        case .connected: .systemGreen
+        case .rejoining: .systemOrange
+        case .failed: .systemRed
+        case .paused: nil
+        }
+    }
+
     static func draw(_ kind: Kind, in ctx: CGContext) {
-        let black = NSColor.black.cgColor
-        ctx.setStrokeColor(black)
-        ctx.setFillColor(black)
+        let color = (tint(kind) ?? .black).cgColor
+        ctx.setStrokeColor(color)
+        ctx.setFillColor(color)
         ctx.setLineCap(.round)
 
         // 回る矢印（右上を空け、反時計回りに進む）
