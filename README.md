@@ -1,6 +1,11 @@
+<img src="assets/icon-1024.png" width="128" alt="NetKeeper のアイコン">
+
 # NetKeeper
 
-車の中や出先で、Mac を iPhone のテザリング（インターネット共有）につなぎっぱなしにするための、自分用の Mac アプリ（Swift。メニューバーに常駐）。
+車の中や出先で、Mac を iPhone のテザリング（インターネット共有）につなぎっぱなしにするための Mac アプリ（Swift。メニューバーに常駐）。
+
+- 動く環境：macOS 14 以降
+- 配布：ソースだけ（自分でビルドして使う。下の「アプリの作り方・使い方」）
 
 - Mac 側：30秒ごとに、どこにもつながっていなければ、テザリングにつなぎ直す（アプリ）
 - iPhone 側：CarPlay につないだらテザリングをオンにする（ショートカットのオートメーション。下の手順）
@@ -35,9 +40,8 @@ open ~/Applications/NetKeeper.app
 - 最初に「設定…」でテザリングの SSID を入れる。間隔は 5〜300 秒（1秒単位、既定 30秒）
 - 設定画面の「Mac の設定の確認」で、Wi-Fi・よく使うネットワーク・スリープ・ログイン時に起動を ✅／⚠️ で見られる。⚠️ の行のボタンで、システム設定のその画面を開く
 - 状態だけ見たいとき：`swift run netkeeper-check --dry-run`
-- ロゴは仮（`swift scripts/make-icon.swift` で作り直せる）
-
-> 🟡 段階2。まだ `~/bin/hotspot-rejoin.sh` と launchd も動いている（止めるのは段階3）。
+- ロゴの作り直し：`swift scripts/make-icon.swift`
+- テザリングや家の Wi-Fi の名前（SSID）は、アプリの設定（UserDefaults）にだけ入る。リポジトリにも記録にも書かない
 
 ## iPhone 側の設定（アプリではできないこと）
 
@@ -65,8 +69,6 @@ open ~/Applications/NetKeeper.app
   - 許可がないと、通知とメニューの警告で知らせる。押すと、システム設定の位置情報サービスを開く
   - 通知は、許可がないあいだ1日に1回まで。通知の許可もなければ、メニューの警告だけになる
 
-## 今の仕組みを止めるとき
+## ライセンス
 
-```sh
-launchctl bootout gui/$(id -u)/com.user.hotspot-rejoin
-```
+[MIT](LICENSE)。無保証。
