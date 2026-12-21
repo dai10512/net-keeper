@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 func makeTestSettings() -> Settings {
-    let name = "TetherKeeperTests.\(UUID().uuidString)"
+    let name = "NetKeeperTests.\(UUID().uuidString)"
     let d = UserDefaults(suiteName: name)!
     d.removePersistentDomain(forName: name)
     return Settings(defaults: d)
@@ -39,5 +39,18 @@ struct SettingsTests {
         #expect(s.paused == false)
         s.paused = true
         #expect(s.paused == true)
+    }
+}
+
+struct SettingsMigrationTests {
+    @Test func 前の名前の設定を空の項目にだけ写す() {
+        let s = makeTestSettings()
+        s.intervalSeconds = 45
+        let copied = s.migrateFromLegacy(["ssid": "OldPhone", "intervalSeconds": 15, "関係ない": 1])
+        #expect(copied == 1)
+        #expect(s.ssid == "OldPhone")
+        #expect(s.intervalSeconds == 45) // すでに入っている値は変えない
+        #expect(s.migrateFromLegacy(["ssid": "Other"]) == 0)
+        #expect(s.ssid == "OldPhone")
     }
 }

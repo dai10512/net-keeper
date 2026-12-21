@@ -1,5 +1,5 @@
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 struct DecisionTests {
     let off = NetworkState(wifiPowerOn: false, wifiHasIPv4: false, hasDefaultRoute: false)

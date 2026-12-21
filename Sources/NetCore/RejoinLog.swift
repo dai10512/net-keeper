@@ -5,7 +5,7 @@ import os
 /// SSID はファイルに書かない（記録を人に見せても困らないように）。
 public final class RejoinLog: @unchecked Sendable {
     public static let defaultURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Logs/TetherKeeper.log")
+        .appendingPathComponent("Library/Logs/NetKeeper.log")
 
     public let url: URL
     public let maxBytes: Int

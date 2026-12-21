@@ -2,7 +2,7 @@ import SwiftUI
 
 /// メニューバーに常駐するアプリ。Dock には出さない（Info.plist の LSUIElement）。
 @main
-struct TetherKeeperApp: App {
+struct NetKeeperApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
@@ -10,7 +10,7 @@ struct TetherKeeperApp: App {
             MenuView(model: model)
         } label: {
             Image(nsImage: MenuBarIcon.image(model.iconKind))
-                .accessibilityLabel("TetherKeeper: \(model.statusText)")
+                .accessibilityLabel("NetKeeper: \(model.statusText)")
         }
 
         Settings {

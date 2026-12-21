@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ja</string>
 	<key>CFBundleExecutable</key>
-	<string>TetherKeeper</string>
+	<string>NetKeeper</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.dai10512.TetherKeeper</string>
+	<string>com.dai10512.NetKeeper</string>
 	<key>CFBundleName</key>
-	<string>TetherKeeper</string>
+	<string>NetKeeper</string>
 	<key>CFBundleDisplayName</key>
-	<string>TetherKeeper</string>
+	<string>NetKeeper</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

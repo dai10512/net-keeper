@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 /// 決まった状態を返す作り物。
 final class FakeProbe: StateProbe, @unchecked Sendable {
@@ -141,7 +141,7 @@ struct KeeperTests {
 
     @Test func つなぎ直したら記録に残る() async throws {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("TetherKeeperTests-\(UUID().uuidString)/TetherKeeper.log")
+            .appendingPathComponent("NetKeeperTests-\(UUID().uuidString)/NetKeeper.log")
         let k = Keeper(probe: FakeProbe(down), rejoiner: FakeRejoiner(), log: RejoinLog(url: url), settings: settings())
         await k.check(.timer)
         let text = try String(contentsOf: url, encoding: .utf8)
@@ -151,7 +151,7 @@ struct KeeperTests {
 
     @Test func 確認だけでは記録しない() async {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("TetherKeeperTests-\(UUID().uuidString)/TetherKeeper.log")
+            .appendingPathComponent("NetKeeperTests-\(UUID().uuidString)/NetKeeper.log")
         let k = Keeper(probe: FakeProbe(connected), rejoiner: FakeRejoiner(), log: RejoinLog(url: url), settings: settings())
         await k.check(.timer)
         #expect(!FileManager.default.fileExists(atPath: url.path))

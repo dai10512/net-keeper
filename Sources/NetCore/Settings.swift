@@ -2,7 +2,9 @@ import Foundation
 
 /// 設定（UserDefaults に保存）。SSID はリポジトリに書かず、設定画面で入れる。
 public final class Settings: @unchecked Sendable {
-    public static let bundleID = "com.dai10512.TetherKeeper"
+    public static let bundleID = "com.dai10512.NetKeeper"
+    /// 名前を変える前（TetherKeeper）の設定の置き場所。初回だけ、ここから引き継ぐ
+    public static let legacyBundleID = "com.dai10512.TetherKeeper"
     public static let intervalRange: ClosedRange<Int> = 5...300
     public static let defaultInterval = 30
 
@@ -26,6 +28,20 @@ public final class Settings: @unchecked Sendable {
         } else {
             self.defaults = UserDefaults(suiteName: Settings.bundleID) ?? .standard
         }
+    }
+
+    /// 前の名前（TetherKeeper）の設定を、まだ何も入っていない項目にだけ写す。写した項目の数を返す。
+    /// 前の設定は消さない。
+    @discardableResult
+    public func migrateFromLegacy(_ legacy: [String: Any]? = nil) -> Int {
+        let old = legacy ?? UserDefaults.standard.persistentDomain(forName: Settings.legacyBundleID) ?? [:]
+        var copied = 0
+        for key in [Key.ssid, Key.interval, Key.paused, Key.homeEnabled, Key.homeSSIDs] {
+            guard defaults.object(forKey: key) == nil, let value = old[key] else { continue }
+            defaults.set(value, forKey: key)
+            copied += 1
+        }
+        return copied
     }
 
     /// つなぐ SSID。前後の空白を落とし、空なら nil。

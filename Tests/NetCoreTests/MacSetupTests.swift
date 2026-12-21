@@ -1,5 +1,5 @@
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 struct MacSetupTests {
     @Test func よく使うネットワークを取り出す() {

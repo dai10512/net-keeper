@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 import ServiceManagement
-import TetherCore
+import NetCore
 
 /// Keeper の状態を UI に渡し、設定の変更を Keeper に伝える。
 @MainActor
@@ -83,6 +83,7 @@ final class AppModel {
 
     init() {
         let settings = Settings()
+        settings.migrateFromLegacy()
         let paths = PathWatcher()
         let log = RejoinLog()
         self.settings = settings

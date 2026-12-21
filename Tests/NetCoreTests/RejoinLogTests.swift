@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 struct RejoinLogTests {
     func tempURL() -> URL {
         FileManager.default.temporaryDirectory
-            .appendingPathComponent("TetherKeeperTests-\(UUID().uuidString)")
-            .appendingPathComponent("TetherKeeper.log")
+            .appendingPathComponent("NetKeeperTests-\(UUID().uuidString)")
+            .appendingPathComponent("NetKeeper.log")
     }
 
     let date = Date(timeIntervalSince1970: 1_797_400_000) // 固定の時刻
@@ -41,6 +41,6 @@ struct RejoinLogTests {
 
         for _ in 0..<4 { log.record(.ok, ssid: "x", at: date) }
         let dir = try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path)
-        #expect(Set(dir) == ["TetherKeeper.log", "TetherKeeper.log.1"]) // .2 は作らない
+        #expect(Set(dir) == ["NetKeeper.log", "NetKeeper.log.1"]) // .2 は作らない
     }
 }

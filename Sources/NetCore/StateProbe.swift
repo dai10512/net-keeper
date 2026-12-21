@@ -42,7 +42,7 @@ public func interfaceIPv4(_ name: String) -> String? {
 /// 経路の変化を見張る。最新の経路を持ち、変わったら知らせる。
 public final class PathWatcher: @unchecked Sendable {
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "TetherKeeper.PathWatcher")
+    private let queue = DispatchQueue(label: "NetKeeper.PathWatcher")
     private let lock = NSLock()
     private var latest: NWPath?
     private var waiters: [CheckedContinuation<Void, Never>] = []

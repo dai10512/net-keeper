@@ -1,5 +1,5 @@
 import SwiftUI
-import TetherCore
+import NetCore
 
 /// 設定：SSID・確認の間隔・ログイン時に起動・家の Wi-Fi
 struct SettingsView: View {
@@ -37,7 +37,7 @@ struct SettingsView: View {
                 HStack {
                     Spacer()
                     Button("保存", action: saveSSID)
-                        .disabled(TetherCore.Settings.normalizeSSID(ssidDraft) == TetherCore.Settings.normalizeSSID(model.ssid))
+                        .disabled(NetCore.Settings.normalizeSSID(ssidDraft) == NetCore.Settings.normalizeSSID(model.ssid))
                 }
             } footer: {
                 Text("パスワードは入れません。一度 Mac から手でつないで、キーチェーンに保存しておいてください。")
@@ -51,12 +51,12 @@ struct SettingsView: View {
                         TextField("", value: $model.intervalSeconds, format: .number)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 56)
-                        Stepper("", value: $model.intervalSeconds, in: TetherCore.Settings.intervalRange, step: 1)
+                        Stepper("", value: $model.intervalSeconds, in: NetCore.Settings.intervalRange, step: 1)
                             .labelsHidden()
                         Text("秒")
                     }
                 }
-                Text("\(TetherCore.Settings.intervalRange.lowerBound)〜\(TetherCore.Settings.intervalRange.upperBound) 秒。つなぎ直した直後も、この間隔だけあけます")
+                Text("\(NetCore.Settings.intervalRange.lowerBound)〜\(NetCore.Settings.intervalRange.upperBound) 秒。つなぎ直した直後も、この間隔だけあけます")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Toggle("ログイン時に起動", isOn: $model.launchAtLogin)
@@ -80,7 +80,7 @@ struct SettingsView: View {
         .onChange(of: model.ssid) { _, new in ssidDraft = new }
         // 保存前の編集を消さないよう、書きかけの行に足す
         .onChange(of: model.homeSSIDs) { _, new in
-            let merged = TetherCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines) + new)
+            let merged = NetCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines) + new)
             homeDraft = merged.joined(separator: "\n")
         }
     }
@@ -97,7 +97,7 @@ struct SettingsView: View {
                 Button("今つないでいる Wi-Fi を足す") { model.addCurrentNetworkToHome() }
                 Spacer()
                 Button("保存") { model.homeSSIDs = homeDraft.components(separatedBy: .newlines) }
-                    .disabled(TetherCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines)) == model.homeSSIDs)
+                    .disabled(NetCore.Settings.normalizeSSIDList(homeDraft.components(separatedBy: .newlines)) == model.homeSSIDs)
             }
             if let msg = model.homeMessage {
                 Text(msg).font(.footnote)
@@ -112,7 +112,7 @@ struct SettingsView: View {
     }
 
     private func saveSSID() {
-        model.ssid = TetherCore.Settings.normalizeSSID(ssidDraft) ?? ""
+        model.ssid = NetCore.Settings.normalizeSSID(ssidDraft) ?? ""
         ssidDraft = model.ssid
     }
 

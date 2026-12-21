@@ -1,10 +1,10 @@
 import Foundation
-import TetherCore
+import NetCore
 
 // いまの Mac の状態と判定を表示する小さな CLI。
-//   swift run tetherkeeper-check --dry-run            状態と判定だけ（つなぎ直さない）
-//   swift run tetherkeeper-check --dry-run --ssid X   SSID を一時的に指定して判定
-//   swift run tetherkeeper-check --rejoin             判定が「つなぎ直す」なら本当につなぎ直す
+//   swift run netkeeper-check --dry-run            状態と判定だけ（つなぎ直さない）
+//   swift run netkeeper-check --dry-run --ssid X   SSID を一時的に指定して判定
+//   swift run netkeeper-check --rejoin             判定が「つなぎ直す」なら本当につなぎ直す
 // SSID は、指定がなければアプリの設定（UserDefaults）から読む。
 
 let args = Array(CommandLine.arguments.dropFirst())

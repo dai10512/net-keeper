@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "TetherKeeper",
+    name: "NetKeeper",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "TetherCore", targets: ["TetherCore"]),
-        .executable(name: "tetherkeeper-check", targets: ["tetherkeeper-check"]),
-        .executable(name: "TetherKeeperApp", targets: ["TetherKeeperApp"]),
+        .library(name: "NetCore", targets: ["NetCore"]),
+        .executable(name: "netkeeper-check", targets: ["netkeeper-check"]),
+        .executable(name: "NetKeeperApp", targets: ["NetKeeperApp"]),
     ],
     targets: [
-        .target(name: "TetherCore"),
-        .executableTarget(name: "tetherkeeper-check", dependencies: ["TetherCore"]),
-        .executableTarget(name: "TetherKeeperApp", dependencies: ["TetherCore"]),
-        .testTarget(name: "TetherCoreTests", dependencies: ["TetherCore"]),
+        .target(name: "NetCore"),
+        .executableTarget(name: "netkeeper-check", dependencies: ["NetCore"]),
+        .executableTarget(name: "NetKeeperApp", dependencies: ["NetCore"]),
+        .testTarget(name: "NetCoreTests", dependencies: ["NetCore"]),
     ]
 )

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TetherCore
+@testable import NetCore
 
 final class FakeScanner: NetworkScanner, @unchecked Sendable {
     private let lock = NSLock()
