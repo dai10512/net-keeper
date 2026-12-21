@@ -6,6 +6,8 @@ import CoreLocation
 final class LocationAccess: NSObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var waiters: [CheckedContinuation<Bool, Never>] = []
+    /// 許可の状態が変わったときに呼ぶ（システム設定で変えたときも来る）
+    var onChange: (() -> Void)?
 
     override init() {
         super.init()
@@ -33,6 +35,7 @@ final class LocationAccess: NSObject, @preconcurrency CLLocationManagerDelegate 
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        onChange?()
         guard manager.authorizationStatus != .notDetermined else { return }
         let ok = isAuthorized
         let ws = waiters

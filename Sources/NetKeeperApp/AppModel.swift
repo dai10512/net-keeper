@@ -37,7 +37,7 @@ final class AppModel {
     var homeEnabled: Bool {
         didSet {
             settings.homeEnabled = homeEnabled
-            if homeEnabled { requestLocationForScan() }
+            checkPermissions()
             checkHomeNow(reset: true)
         }
     }
@@ -48,6 +48,7 @@ final class AppModel {
             settings.homeSSIDs = homeSSIDs
             let normalized = settings.homeSSIDs
             if normalized != homeSSIDs { homeSSIDs = normalized; return }
+            checkPermissions()
             checkHomeNow(reset: true)
         }
     }
@@ -119,8 +120,39 @@ final class AppModel {
             }
             await home.start(paths: paths)
         }
-        if settings.homeEnabled, !settings.homeSSIDs.isEmpty { requestLocationForScan() }
+        location.onChange = { [weak self] in self?.checkPermissions() }
+        notifier.onOpen = { [weak self] in self?.openLocationSettings() }
+        checkPermissions()
+        // 許可がないままのときに、1日おきに知らせ直すための見回り
+        permissionTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkPermissions() }
+        }
         refreshSetup()
+    }
+
+    // MARK: - 許可の確認と通知
+
+    private let notifier = PermissionNotifier()
+    private var permissionTimer: Timer?
+    /// 位置情報の許可が要るのに、ない（メニューと設定の警告に使う）
+    private(set) var locationMissing = false
+
+    /// 位置情報の許可が要る使い方なのに許可がなければ、通知で知らせる。
+    /// まだ聞いていなければ、先に macOS の許可のダイアログを出す。
+    func checkPermissions() {
+        let needed = PermissionNotice.locationNeeded(homeEnabled: homeEnabled, homeSSIDs: homeSSIDs)
+        guard needed else { locationMissing = false; return }
+        if !location.isAuthorized, !location.isDenied {
+            // 結果は location.onChange から、もう一度ここに来る
+            Task { _ = await location.request() }
+            return
+        }
+        locationMissing = location.isDenied
+        if !locationMissing { settings.locationNoticeAt = nil; return }
+        let now = Date()
+        guard PermissionNotice.shouldNotify(missing: true, lastNotifiedAt: settings.locationNoticeAt, now: now) else { return }
+        settings.locationNoticeAt = now
+        notifier.notifyLocationMissing()
     }
 
     // MARK: - Mac の設定の確認
@@ -129,6 +161,7 @@ final class AppModel {
     private(set) var setupError: String?
 
     func refreshSetup() {
+        checkPermissions()
         let ssid = Settings.normalizeSSID(ssid)
         Task {
             let report = await MacSetup.read(ssid: ssid)
@@ -199,11 +232,6 @@ final class AppModel {
     }
 
     // MARK: - 家の Wi-Fi
-
-    /// 近くの Wi-Fi の名前を読むには位置情報の許可が要る
-    private func requestLocationForScan() {
-        Task { _ = await location.request() }
-    }
 
     /// 今つないでいる Wi-Fi を、家の Wi-Fi の一覧に足す。
     func addCurrentNetworkToHome() {

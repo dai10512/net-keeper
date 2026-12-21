@@ -14,6 +14,7 @@ public final class Settings: @unchecked Sendable {
         static let paused = "paused"
         static let homeEnabled = "homeEnabled"
         static let homeSSIDs = "homeSSIDs"
+        static let locationNoticeAt = "locationNoticeAt"
     }
 
     private let defaults: UserDefaults
@@ -80,6 +81,18 @@ public final class Settings: @unchecked Sendable {
     public var homeSSIDs: [String] {
         get { Self.normalizeSSIDList(defaults.stringArray(forKey: Key.homeSSIDs) ?? []) }
         set { defaults.set(Self.normalizeSSIDList(newValue), forKey: Key.homeSSIDs) }
+    }
+
+    /// 位置情報の許可がないと最後に知らせた時刻（許可が戻ったら消す）。
+    public var locationNoticeAt: Date? {
+        get { defaults.object(forKey: Key.locationNoticeAt) as? Date }
+        set {
+            if let v = newValue {
+                defaults.set(v, forKey: Key.locationNoticeAt)
+            } else {
+                defaults.removeObject(forKey: Key.locationNoticeAt)
+            }
+        }
     }
 
     public static func normalizeSSIDList(_ raw: [String]) -> [String] {

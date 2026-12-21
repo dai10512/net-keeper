@@ -17,6 +17,10 @@ struct MenuView: View {
             Button("⚠️ Mac の設定に要確認が \(n) 件…") { showSettings() }
         }
 
+        if model.locationMissing {
+            Button("⚠️ 位置情報の許可がない（設定を開く）…") { model.openLocationSettings() }
+        }
+
         Divider()
 
         Button("今すぐつなぎ直す") { model.checkNow() }
