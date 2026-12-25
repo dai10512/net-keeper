@@ -5,10 +5,54 @@
 車の中や出先で、Mac を iPhone のテザリング（インターネット共有）につなぎっぱなしにするための Mac アプリ（Swift。メニューバーに常駐）。
 
 - 動く環境：macOS 14 以降
-- 配布：ソースだけ（自分でビルドして使う。下の「アプリの作り方・使い方」）
+- 配布：ソースだけ（自分でビルドして使う。下の「インストール」）
 
 - Mac 側：30秒ごとに、どこにもつながっていなければ、テザリングにつなぎ直す（アプリ）
 - iPhone 側：CarPlay につないだらテザリングをオンにする（ショートカットのオートメーション。下の手順）
+
+## WakeKeeper と2つで使う：カバンや車の中の Mac を、iPhone から動かす
+
+NetKeeper と WakeKeeper を両方入れておくと、Mac がどこにあっても「ネットにつながって、起きている」状態を保てる。カバンや車の中に入れたままの Mac に、iPhone から Claude（Duet）や Claude Code の Remote Control で話しかけて、作業させられる。
+
+| アプリ | 役目 |
+|---|---|
+| [NetKeeper](https://github.com/dai10512/net-keeper) | ネットにつなぎ続ける。どこにもつながっていなければ、iPhone のテザリングにつなぎ直す |
+| [WakeKeeper](https://github.com/dai10512/wake-keeper) | 眠らせない。フタを閉じても起こしておき、熱・電池が危ないときだけ自分で切る |
+
+```mermaid
+flowchart LR
+    P["iPhone<br>Claude（Duet）・Claude アプリ"] -- "テザリング<br>（車・出先）" --> M["カバン・車の中の Mac<br>Claude Code（Remote Control）"]
+    P -- "話しかける・指示を出す" --> M
+    NK["NetKeeper<br>つなぎ続ける"] -.-> M
+    WK["WakeKeeper<br>眠らせない"] -.-> M
+```
+
+| 場所 | ネット | Mac への指示 |
+|---|---|---|
+| 🚗 車（CarPlay） | CarPlay につなぐと iPhone がテザリングをオンにし、NetKeeper が自動でつなぐ | CarPlay から Claude（Duet）に話しかける |
+| 📍 出先 | iPhone でインターネット共有をオンにすると、自動でつながる | iPhone の Claude アプリから Claude Code に頼む |
+| 🏠 家 | 家の Wi-Fi（つながっていれば NetKeeper は何もしない） | 同じ |
+
+どの場所でも、Mac はフタを閉じたまま、カバンや車の中に置いておける。
+
+## インストール
+
+必要なもの：macOS 14 以降、Swift が使える Xcode またはコマンドラインツール（`xcode-select --install`）
+
+```sh
+git clone https://github.com/dai10512/net-keeper.git
+cd net-keeper
+scripts/build-app.sh --install   # ビルドして ~/Applications/NetKeeper.app に置く
+open ~/Applications/NetKeeper.app
+```
+
+- ビルドだけなら `scripts/build-app.sh`（`build/NetKeeper.app` ができる）。署名は ad-hoc（自分の Mac で使う前提）
+- ログイン時に起動：システム設定 → 一般 → ログイン項目と機能拡張 に追加する（設定画面の「Mac の設定の確認」で入っているか見られる）
+- 更新：`git pull` してから `scripts/build-app.sh --install` をもう一度（動いていれば止めて入れ替える）
+- 前の名前（TetherKeeper.app）が残っていれば、止めてから使う（両方動くと取り合う）
+- 消すとき：アプリを終了して `~/Applications/NetKeeper.app` を消す
+
+## 図と資料
 
 作り方・進め方は [docs/PLAN.md](docs/PLAN.md)、実装の詳細は [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)。
 
@@ -28,13 +72,7 @@
 
 ⚠️ つながらないとき：iPhone で「設定 → インターネット共有」を開く（画面を開くと電波を出し直す）。Mac の Wi-Fi メニューで iPhone を選ぶ。
 
-## アプリの作り方・使い方
-
-```sh
-scripts/build-app.sh            # build/NetKeeper.app を作る（ad-hoc 署名）
-scripts/build-app.sh --install  # ~/Applications/ に置く
-open ~/Applications/NetKeeper.app
-```
+## 使い方
 
 - メニューバーのアイコン：Wi-Fi＝つながっている／回る矢印＝つなぎ直し中／Wi-Fi に！＝つなげなかった／一時停止＝止めている
 - 最初に「設定…」でテザリングの SSID を入れる。間隔は 5〜300 秒（1秒単位、既定 30秒）
@@ -63,7 +101,7 @@ open ~/Applications/NetKeeper.app
 ## Mac 側の設定（最初に1回だけ）
 
 - システム設定 → Wi-Fi（いちばん下）→「インターネット共有に接続する前に確認」を「自動」にする
-- スリープさせない：Insomnia（常駐アプリ）。ふたを閉じても、確認とつなぎ直しが止まらないように
+- スリープさせない：[WakeKeeper](https://github.com/dai10512/wake-keeper)。ふたを閉じても、確認とつなぎ直しが止まらないように
 - 車で使うときは、Claude Code の Remote Control を開いておく
 - 位置情報の許可：「家の Wi-Fi に戻る」を使うときだけ要る（近くの Wi-Fi の名前を読むため。位置は読まない）
   - 許可がないと、通知とメニューの警告で知らせる。押すと、システム設定の位置情報サービスを開く
