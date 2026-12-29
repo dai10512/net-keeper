@@ -131,4 +131,4 @@ enum RejoinResult { case ok, failed(String) }   // failed には networksetup �
 ## まだ決めていないこと
 
 - ⚠️ `networksetup` が「Could not find network」を返したときに、すぐやり直すか、次の30秒まで待つか（段階3の記録を見て決める）
-- ⚠️ CarPlay のショートカットの中身（会話ログが読めなかったため。README の手順は仮）
+- ✅ CarPlay のオートメーションの中身：接続時にインターネット共有をオンにするだけ（2026-12-29 に確認。README に反映済み）
