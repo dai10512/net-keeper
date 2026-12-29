@@ -34,7 +34,7 @@ flowchart LR
 
 ### 先にやっておく設定
 
-<img src="docs/setup.png" width="860" alt="やることリスト。最初に1回だけ、iPhone で5つ（Mac と同じ Apple アカウント、ほかの人の接続を許可、互換性を優先、Claude アプリにログイン、車で使う人は CarPlay のオートメーション）、Mac で5つ（Wi-Fi と Bluetooth、接続前の確認を自動、テザリングの名前、WakeKeeper の準備、ログイン時に起動）。出かける前に毎回、スリープを止める・Claude Code を開く・インターネット共有をオン">
+<img src="docs/setup.png" width="860" alt="やることリスト。最初に1回だけ、iPhone で5つ（Mac と同じ Apple アカウント、ほかの人の接続を許可、互換性を優先、Claude アプリにログイン、ワイヤレス CarPlay を使う人はオートメーション）、Mac で5つ（Wi-Fi と Bluetooth、接続前の確認を自動、テザリングの名前、WakeKeeper の準備、ログイン時に起動）。出かける前に毎回、スリープを止める・Claude Code を開く・インターネット共有をオン">
 
 場所と理由は、次の表のとおり。
 
@@ -45,13 +45,14 @@ flowchart LR
 | Mac と同じ Apple アカウントにする。Wi-Fi と Bluetooth をオン | 設定 | Mac が自分の iPhone を見つけるため |
 | 「ほかの人の接続を許可」をオン | 設定 → インターネット共有 | Mac からテザリングにつなぐため |
 | 「互換性を優先」をオン | 同じ画面 | 速さは落ちるが、つながりやすくなる |
-| **CarPlay につないだら、テザリングをオンにするオートメーション**（車で使う人だけ） | ショートカット App（[作り方](#carplay-につないだらテザリングをオン)） | つないだ瞬間に、テザリングが切れることがあるため |
+| **CarPlay につないだら、テザリングをオンにするオートメーション**（ワイヤレス CarPlay を使う人だけ。iPhone の Bluetooth も必要） | ショートカット App（[作り方](#carplay-につないだらテザリングをオン)） | つないだ瞬間に、テザリングが切れることがあるため |
 | Mac の Claude Code と同じアカウントでログイン | Claude アプリ | Mac の Claude Code に頼むため |
 
 **💻 Mac**
 
 | 設定 | 場所 | なぜ |
 |---|---|---|
+| Wi-Fi をオン（Bluetooth も） | システム設定 | Bluetooth は、[macOS の機能で iPhone に自動でつなぐ](https://support.apple.com/ja-jp/109321)ため。NetKeeper のつなぎ直しは Wi-Fi だけを使う |
 | テザリングの名前（SSID）を入れる | NetKeeper の「設定…」 | つなぎ直す相手を決めるため |
 | 「インターネット共有に接続する前に確認」を「自動」にする | システム設定 → Wi-Fi（いちばん下） | 自動でつながるように |
 | 「準備する…」を1回押す | WakeKeeper のメニュー | フタを閉じても起こしておくため |
@@ -137,7 +138,7 @@ open ~/Applications/NetKeeper.app
 
 ### CarPlay につないだらテザリングをオン
 
-CarPlay につないだ瞬間にテザリングが切れることがあるので、車で使うなら入れておく。
+CarPlay につないだ瞬間にテザリングが切れることがあるので、ワイヤレス CarPlay を使うなら入れておく（使わない人は要らない）。
 
 ショートカット App → オートメーション →「＋」→「CarPlay」→「接続時」→「すぐに実行」
 
