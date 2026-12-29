@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>やることリスト</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1500px;padding:56px;background:#f4f5f7;color:#1c1f26;font-family:"Hiragino Sans",sans-serif;line-height:1.45}
+h1{font-size:46px;font-weight:700}
+h2{font-size:32px;font-weight:700;margin:44px 0 18px}
+h2 small{font-size:23px;font-weight:400;color:#5d6472;margin-left:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.p{background:#fff;border-radius:22px;padding:30px 32px 14px}
+.h{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:700;padding-bottom:20px;border-bottom:3px solid #1c1f26}
+.h svg{height:46px;width:auto}
+.i{display:grid;grid-template-columns:34px 1fr;gap:18px;padding:21px 0;border-bottom:1px solid #e3e5ea}
+.i:last-child{border:0}
+.c{width:32px;height:32px;border:3px solid #2563c9;border-radius:8px;margin-top:3px}
+b{display:block;font-size:26px;font-weight:700}
+.w{display:block;font-size:21px;color:#5d6472;margin-top:3px}
+.t{display:inline-block;font-size:19px;font-weight:700;color:#8a4b00;background:#ffe9c7;border-radius:7px;padding:1px 10px;margin-top:8px}
+.go{background:#fff;border-radius:22px;padding:8px 32px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.go .i{border:0}
+</style>
+<h1>やることリスト</h1>
+<h2>最初に1回だけ</h2>
+<div class="two">
+<div class="p"><div class="h"><svg viewBox="0 0 28 46"><rect x="2" y="2" width="24" height="42" rx="6" fill="none" stroke="#1c1f26" stroke-width="3.5"/><path d="M10 7h8" stroke="#1c1f26" stroke-width="3" stroke-linecap="round"/></svg>iPhone</div>
+<div class="i"><i class="c"></i><div><b>Mac と同じ Apple アカウントにする</b><span class="w">設定（Wi-Fi と Bluetooth もオン）</span></div></div>
+<div class="i"><i class="c"></i><div><b>「ほかの人の接続を許可」をオン</b><span class="w">設定 → インターネット共有</span></div></div>
+<div class="i"><i class="c"></i><div><b>「互換性を優先」をオン</b><span class="w">設定 → インターネット共有</span></div></div>
+<div class="i"><i class="c"></i><div><b>Mac と同じアカウントでログイン</b><span class="w">Claude アプリ</span></div></div>
+<div class="i"><i class="c"></i><div><b>CarPlay につないだら、共有をオン</b><span class="w">ショートカット → オートメーション</span><span class="t">車で使う人だけ</span></div></div>
+</div>
+<div class="p"><div class="h"><svg viewBox="0 0 66 46"><rect x="10" y="4" width="46" height="31" rx="4" fill="none" stroke="#1c1f26" stroke-width="3.5"/><path d="M3 41h60" stroke="#1c1f26" stroke-width="4.5" stroke-linecap="round"/></svg>Mac</div>
+<div class="i"><i class="c"></i><div><b>Wi-Fi と Bluetooth をオン</b><span class="w">システム設定</span></div></div>
+<div class="i"><i class="c"></i><div><b>接続前の確認を「自動」にする</b><span class="w">システム設定 → Wi-Fi（いちばん下）</span></div></div>
+<div class="i"><i class="c"></i><div><b>テザリングの名前を入れる</b><span class="w">NetKeeper →「設定…」</span></div></div>
+<div class="i"><i class="c"></i><div><b>「準備する…」を押す</b><span class="w">WakeKeeper のメニュー</span></div></div>
+<div class="i"><i class="c"></i><div><b>ログイン時に起動する</b><span class="w">NetKeeper はシステム設定の「ログイン項目」、<br>WakeKeeper はメニューから</span></div></div>
+</div></div>
+<h2>出かける前に、毎回</h2>
+<div class="go">
+<div class="i"><i class="c"></i><div><b>スリープを止める</b><span class="w">Mac：WakeKeeper</span></div></div>
+<div class="i"><i class="c"></i><div><b>Claude Code を開く</b><span class="w">Mac：Remote Control で待たせる</span></div></div>
+<div class="i"><i class="c"></i><div><b>インターネット共有をオン</b><span class="w">iPhone：設定（車なら自動）</span></div></div>
+</div>
+</html>

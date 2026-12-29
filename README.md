@@ -34,6 +34,10 @@ flowchart LR
 
 ### 先にやっておく設定
 
+<img src="docs/setup.png" width="860" alt="やることリスト。最初に1回だけ、iPhone で5つ（Mac と同じ Apple アカウント、ほかの人の接続を許可、互換性を優先、Claude アプリにログイン、車で使う人は CarPlay のオートメーション）、Mac で5つ（Wi-Fi と Bluetooth、接続前の確認を自動、テザリングの名前、WakeKeeper の準備、ログイン時に起動）。出かける前に毎回、スリープを止める・Claude Code を開く・インターネット共有をオン">
+
+場所と理由は、次の表のとおり。
+
 **📱 iPhone**
 
 | 設定 | 場所 | なぜ |
@@ -100,11 +104,9 @@ open ~/Applications/NetKeeper.app
 
 作り方・進め方は [docs/PLAN.md](docs/PLAN.md)、実装の詳細は [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)。
 
-| 場所ごとのつなぎ方 | やる設定 |
-|---|---|
-| ![場所ごとのつなぎ方](docs/20261217_構成図_車・出先・自宅.png) | ![やる設定](docs/20261217_やる設定.png) |
+![場所ごとのつなぎ方](docs/20261217_構成図_車・出先・自宅.png)
 
-元の図（draw.io）：`docs/20261217_構成図_車・出先・自宅.drawio`・`docs/20261217_やる設定.drawio`
+元の図：`docs/20261217_構成図_車・出先・自宅.drawio`（draw.io）・`docs/setup.html`（やることリスト）
 
 ## 場所ごとにやること
 
